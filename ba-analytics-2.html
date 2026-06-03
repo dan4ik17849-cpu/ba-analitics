@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Бизнес-аналитика: от данных к знаниям</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f10;
+  --bg2: #161618;
+  --bg3: #1e1e21;
+  --bg4: #26262b;
+  --border: #2e2e34;
+  --border2: #3a3a42;
+  --text: #e8e8ec;
+  --text2: #9898a8;
+  --text3: #5a5a6a;
+  --green: #22c97a;
+  --green2: #15a360;
+  --green-bg: #0d2318;
+  --green-border: #1a4830;
+  --amber: #f0a940;
+  --amber-bg: #251a08;
+  --red: #f05555;
+  --red-bg: #230e0e;
+  --blue: #5b9cf6;
+  --blue-bg: #0d1a2e;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Literata', Georgia, serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+/* ── SIDEBAR ── */
+#sidebar {
+  width: 280px;
+  min-width: 280px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  height: 100vh;
+  position: fixed;
+  top: 0; left: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 100;
+  transition: transform 0.3s ease;
+}
+.sidebar-logo {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-logo h1 {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+}
+.sidebar-logo span { color: var(--green); }
+.sidebar-logo small {
+  display: block;
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 3px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 400;
+}
+
+/* Stats strip */
+.stats-strip {
+  display: flex;
+  padding: 12px 20px;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+}
+.stat-item {
+  flex: 1;
+  text-align: center;
+}
+.stat-num {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--green);
+  font-family: 'JetBrains Mono', monospace;
+  display: block;
+}
+.stat-lbl {
+  font-size: 10px;
+  color: var(--text3);
+  display: block;
+  line-height: 1.2;
+}
+
+/* Streak */
+.streak-block {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.streak-label {
+  font-size: 10px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.streak-fire { color: var(--amber); }
+.streak-days {
+  display: flex;
+  gap: 4px;
+}
+.streak-day {
+  flex: 1;
+  height: 28px;
+  border-radius: 4px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: var(--text3);
+  font-family: 'JetBrains Mono', monospace;
+}
+.streak-day.done { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+.streak-day.today { background: var(--green); color: #000; font-weight: 600; }
+
+/* Nav */
+.nav-chapters {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+.nav-chapters::-webkit-scrollbar { width: 4px; }
+.nav-chapters::-webkit-scrollbar-track { background: transparent; }
+.nav-chapters::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.chapter-group { margin-bottom: 2px; }
+.chapter-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  cursor: pointer;
+  transition: background 0.15s;
+  user-select: none;
+}
+.chapter-header:hover { background: var(--bg3); }
+.chapter-header.active-ch { background: var(--bg3); }
+.ch-num {
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text3);
+  min-width: 28px;
+}
+.ch-title {
+  font-size: 12px;
+  color: var(--text2);
+  flex: 1;
+  line-height: 1.3;
+}
+.ch-status { font-size: 14px; }
+.ch-status.done { color: var(--green); }
+.ch-status.current { color: var(--amber); }
+.ch-status.locked { color: var(--text3); }
+.chapter-header.locked-ch .ch-title { color: var(--text3); }
+.chapter-header.locked-ch { opacity: 0.5; cursor: not-allowed; }
+
+.lessons-list { display: none; padding: 4px 0; }
+.lessons-list.open { display: block; }
+.lesson-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 20px 6px 48px;
+  cursor: pointer;
+  transition: background 0.15s;
+  font-size: 12px;
+  color: var(--text3);
+}
+.lesson-item:hover { background: var(--bg3); color: var(--text2); }
+.lesson-item.active { color: var(--green); background: var(--green-bg); }
+.lesson-item.completed { color: var(--text2); }
+.lesson-item.locked-l { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+.lesson-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--text3);
+  flex-shrink: 0;
+}
+.lesson-item.active .lesson-dot { background: var(--green); }
+.lesson-item.completed .lesson-dot { background: var(--green2); }
+
+/* ── MAIN CONTENT ── */
+#main {
+  margin-left: 280px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  height: 56px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.breadcrumb {
+  font-size: 12px;
+  color: var(--text3);
+  font-family: 'JetBrains Mono', monospace;
+}
+.breadcrumb span { color: var(--text2); }
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+.btn {
+  font-family: 'Literata', serif;
+  font-size: 13px;
+  padding: 7px 16px;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--text2);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { border-color: var(--border2); color: var(--text); }
+.btn-primary {
+  background: var(--green);
+  color: #000;
+  font-weight: 600;
+}
+.btn-primary:hover { background: #2de68a; }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── LESSON LAYOUT ── */
+.lesson-layout {
+  display: flex;
+  flex: 1;
+}
+.lesson-body {
+  flex: 1;
+  padding: 40px 48px;
+  max-width: 760px;
+  overflow-y: auto;
+}
+.lesson-aside {
+  width: 280px;
+  min-width: 280px;
+  border-left: 1px solid var(--border);
+  padding: 24px 20px;
+  background: var(--bg2);
+  position: sticky;
+  top: 56px;
+  height: calc(100vh - 56px);
+  overflow-y: auto;
+}
+.lesson-aside::-webkit-scrollbar { width: 3px; }
+.lesson-aside::-webkit-scrollbar-thumb { background: var(--border); }
+
+/* Lesson content */
+.lesson-tag {
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--green);
+  background: var(--green-bg);
+  border: 1px solid var(--green-border);
+  border-radius: 20px;
+  padding: 3px 12px;
+  display: inline-block;
+  margin-bottom: 16px;
+}
+.lesson-title {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.25;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+.lesson-meta {
+  font-size: 12px;
+  color: var(--text3);
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 28px;
+  display: flex;
+  gap: 16px;
+}
+.lesson-meta span::before { content: '· '; color: var(--border2); }
+.lesson-meta span:first-child::before { content: ''; }
+
+.prose p {
+  margin-bottom: 18px;
+  color: var(--text);
+  font-size: 15px;
+}
+.prose h3 {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 28px 0 12px;
+}
+.prose h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--green);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 24px 0 10px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Definition box */
+.def-box {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--green);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 14px 18px;
+  margin: 20px 0;
+}
+.def-box-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--green);
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 6px;
+}
+.def-box p { margin: 0; font-size: 14px; color: var(--text2); }
+
+/* Example box */
+.ex-box {
+  background: var(--blue-bg);
+  border: 1px solid #1a3055;
+  border-left: 3px solid var(--blue);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 14px 18px;
+  margin: 20px 0;
+}
+.ex-box-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--blue);
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 6px;
+}
+.ex-box p { margin: 0; font-size: 14px; color: #8ab6f0; }
+
+/* List */
+.prose ul {
+  padding-left: 20px;
+  margin-bottom: 18px;
+}
+.prose ul li {
+  margin-bottom: 6px;
+  font-size: 15px;
+  color: var(--text2);
+}
+
+/* Comparison table */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 13px;
+}
+.compare-table th {
+  background: var(--bg3);
+  color: var(--text2);
+  padding: 10px 14px;
+  text-align: left;
+  border: 1px solid var(--border);
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+.compare-table th:first-child { color: var(--text3); }
+.compare-table th.g { color: var(--green); }
+.compare-table th.b { color: var(--blue); }
+.compare-table td {
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  color: var(--text2);
+  line-height: 1.5;
+  vertical-align: top;
+}
+.compare-table tr:hover td { background: var(--bg3); }
+
+/* ── QUIZ ── */
+.quiz-block {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin: 28px 0;
+  position: relative;
+}
+.quiz-block::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--amber), #e07020);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.quiz-label {
+  font-size: 10px;
+  color: var(--amber);
+  font-family: 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.quiz-q {
+  font-size: 15px;
+  color: var(--text);
+  margin-bottom: 14px;
+  font-weight: 500;
+}
+.quiz-opts { display: flex; flex-direction: column; gap: 6px; }
+.quiz-opt {
+  background: var(--bg4);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--text2);
+  cursor: pointer;
+  text-align: left;
+  font-family: 'Literata', serif;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.quiz-opt:hover:not(:disabled) { border-color: var(--amber); color: var(--text); }
+.quiz-opt .opt-letter {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  flex-shrink: 0;
+  color: var(--text3);
+}
+.quiz-opt.correct {
+  background: var(--green-bg);
+  border-color: var(--green);
+  color: var(--green);
+}
+.quiz-opt.correct .opt-letter { background: var(--green); color: #000; border-color: var(--green); }
+.quiz-opt.wrong {
+  background: var(--red-bg);
+  border-color: var(--red);
+  color: var(--red);
+}
+.quiz-opt.wrong .opt-letter { background: var(--red); color: #fff; border-color: var(--red); }
+.quiz-feedback {
+  display: none;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok { background: var(--green-bg); border: 1px solid var(--green-border); color: var(--green); }
+.quiz-feedback.fail { background: var(--red-bg); border: 1px solid #3a1515; color: #f08080; }
+
+/* ── GLOSSARY ASIDE ── */
+.aside-section { margin-bottom: 24px; }
+.aside-title {
+  font-size: 10px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.gloss-item { margin-bottom: 14px; }
+.gloss-term {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--green);
+  margin-bottom: 3px;
+  cursor: pointer;
+}
+.gloss-def {
+  font-size: 12px;
+  color: var(--text3);
+  line-height: 1.55;
+}
+
+/* Progress */
+.progress-bar-wrap {
+  background: var(--bg3);
+  border-radius: 3px;
+  height: 5px;
+  margin: 8px 0;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 5px;
+  background: var(--green);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+.progress-text {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text3);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Nav footer */
+.lesson-nav {
+  display: flex;
+  gap: 10px;
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+.lesson-nav .btn { flex: 1; text-align: center; }
+
+/* Mobile toggle */
+.mobile-toggle {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 8px;
+}
+
+/* ── COURSE HOME ── */
+#home-view {
+  padding: 48px;
+  max-width: 900px;
+}
+.home-hero {
+  margin-bottom: 48px;
+}
+.home-hero h2 {
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 12px;
+}
+.home-hero p { font-size: 15px; color: var(--text2); max-width: 540px; line-height: 1.7; }
+.home-hero .green { color: var(--green); }
+
+.chapters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+.ch-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.ch-card:hover:not(.locked) { border-color: var(--border2); transform: translateY(-1px); }
+.ch-card.locked { opacity: 0.45; cursor: not-allowed; }
+.ch-card.completed { border-color: var(--green-border); }
+.ch-card.current { border-color: var(--amber); }
+.ch-card .ch-n {
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text3);
+  margin-bottom: 6px;
+}
+.ch-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+.ch-card p { font-size: 12px; color: var(--text3); line-height: 1.5; margin-bottom: 14px; }
+.ch-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ch-badge {
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.ch-badge.done { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+.ch-badge.now { background: var(--amber-bg); color: var(--amber); border: 1px solid #3a2808; }
+.ch-badge.lock { background: var(--bg3); color: var(--text3); border: 1px solid var(--border); }
+.ch-progress-mini { font-size: 11px; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+
+/* Overlay for locked chapters */
+.lock-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  display: none;
+}
+.lock-modal {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  max-width: 400px;
+  text-align: center;
+}
+.lock-modal h3 { margin-bottom: 12px; font-size: 18px; }
+.lock-modal p { color: var(--text2); font-size: 14px; margin-bottom: 20px; }
+
+@media (max-width: 900px) {
+  #sidebar { transform: translateX(-100%); }
+  #sidebar.open { transform: translateX(0); }
+  #main { margin-left: 0; }
+  .lesson-aside { display: none; }
+  .mobile-toggle { display: block; }
+  .lesson-body { padding: 24px 20px; }
+  #home-view { padding: 24px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <h1>Бизнес-аналитика<br><span>от данных к знаниям</span></h1>
+    <small>Паклин & Орешков · 2-е изд.</small>
+  </div>
+
+  <div class="stats-strip">
+    <div class="stat-item">
+      <span class="stat-num" id="stat-lessons">3</span>
+      <span class="stat-lbl">уроков<br>пройдено</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" id="stat-quizzes">2</span>
+      <span class="stat-lbl">квизов<br>верно</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" id="stat-streak">1</span>
+      <span class="stat-lbl">дней<br>подряд</span>
+    </div>
+  </div>
+
+  <div class="streak-block">
+    <div class="streak-label">
+      <span>Серия дней</span>
+      <span class="streak-fire">🔥</span>
+    </div>
+    <div class="streak-days" id="streak-days">
+      <div class="streak-day done">Пн</div>
+      <div class="streak-day done">Вт</div>
+      <div class="streak-day done">Ср</div>
+      <div class="streak-day done">Чт</div>
+      <div class="streak-day done">Пт</div>
+      <div class="streak-day today">Сб</div>
+      <div class="streak-day">Вс</div>
+    </div>
+  </div>
+
+  <nav class="nav-chapters" id="nav-chapters"></nav>
+
+  <div style="padding:14px 20px;border-top:1px solid var(--border);margin-top:auto;flex-shrink:0;">
+    <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;font-family:'JetBrains Mono',monospace;">Разработчик</div>
+    <div style="font-size:12px;color:var(--text2);font-weight:500;line-height:1.4;">Ивашевич<br>Даниил Валерьевич</div>
+    <div style="font-size:10px;color:var(--text3);margin-top:4px;font-family:'JetBrains Mono',monospace;">© 2025</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div id="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button class="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <div class="breadcrumb" id="breadcrumb">← <span>На главную</span></div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" onclick="showHome()">Все главы</button>
+      <button class="btn btn-primary" id="btn-next" onclick="nextLesson()">Следующий →</button>
+    </div>
+  </div>
+
+  <!-- HOME VIEW -->
+  <div id="home-view">
+    <div class="home-hero">
+      <h2>Курс по<br><span class="green">бизнес-аналитике</span></h2>
+      <p>Полная программа на основе учебника Паклина и Орешкова. 12 глав, 96 уроков. Каждая тема открывается после освоения предыдущей.</p>
+    </div>
+    <div class="chapters-grid" id="chapters-grid"></div>
+  </div>
+
+  <!-- LESSON VIEW -->
+  <div id="lesson-view" style="display:none;">
+    <div class="lesson-layout">
+      <div class="lesson-body" id="lesson-body"></div>
+      <aside class="lesson-aside" id="lesson-aside"></aside>
+    </div>
+  </div>
+</div>
+
+<!-- Lock modal -->
+<div class="lock-overlay" id="lock-overlay" onclick="this.style.display='none'">
+  <div class="lock-modal" onclick="event.stopPropagation()">
+    <div style="font-size:36px;margin-bottom:12px;">🔒</div>
+    <h3>Глава заблокирована</h3>
+    <p>Чтобы открыть эту главу, сначала завершите предыдущую. Такой порядок повторяет логику книги: каждая тема опирается на предыдущую.</p>
+    <button class="btn btn-primary" onclick="document.getElementById('lock-overlay').style.display='none'">Понятно</button>
+  </div>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const CHAPTERS = [
+  {
+    id: 'ch1',
+    num: '01',
+    title: 'Технологии анализа данных',
+    desc: 'Основы бизнес-анализа, методология KDD, CRISP-DM, задачи Data Mining',
+    lessons: [
+      { id: 'ch1-l1', title: 'Что такое бизнес-аналитика', time: '12 мин' },
+      { id: 'ch1-l2', title: 'Аналитический подход к моделированию', time: '15 мин' },
+      { id: 'ch1-l3', title: 'Методология KDD и Data Mining', time: '18 мин' },
+      { id: 'ch1-l4', title: 'Методология CRISP-DM', time: '14 мин' },
+      { id: 'ch1-l5', title: 'Задачи Data Mining: обзор', time: '16 мин' },
+      { id: 'ch1-l6', title: 'Языки визуального моделирования', time: '10 мин' },
+    ],
+    glossary: ['Бизнес-аналитика', 'KDD', 'Data Mining', 'CRISP-DM', 'Моделирование', 'Тиражирование знаний'],
+  },
+  {
+    id: 'ch2',
+    num: '02',
+    title: 'Консолидация данных',
+    desc: 'Хранилища данных, OLTP vs СППР, OLAP, ETL-процессы',
+    lessons: [
+      { id: 'ch2-l1', title: 'Консолидация данных: введение', time: '10 мин' },
+      { id: 'ch2-l2', title: 'OLTP-системы и транзакции', time: '14 мин' },
+      { id: 'ch2-l3', title: 'Хранилища данных (DWH)', time: '18 мин' },
+      { id: 'ch2-l4', title: 'Концепции ХД: Инмон vs Кимбалл', time: '15 мин' },
+      { id: 'ch2-l5', title: 'OLAP и многомерный анализ', time: '20 мин' },
+      { id: 'ch2-l6', title: 'Виртуальные хранилища и нечёткие срезы', time: '12 мин' },
+      { id: 'ch2-l7', title: 'Введение в ETL', time: '16 мин' },
+      { id: 'ch2-l8', title: 'Очистка и преобразование в ETL', time: '18 мин' },
+    ],
+    glossary: ['DWH', 'OLTP', 'OLAP', 'СППР', 'ETL', 'Витрина данных', 'Транзакция'],
+  },
+  {
+    id: 'ch3',
+    num: '03',
+    title: 'Трансформация данных',
+    desc: 'Группировка, слияние, квантование, нормализация и кодирование',
+    lessons: [
+      { id: 'ch3-l1', title: 'Введение в трансформацию', time: '10 мин' },
+      { id: 'ch3-l2', title: 'Трансформация упорядоченных данных', time: '14 мин' },
+      { id: 'ch3-l3', title: 'Группировка данных', time: '12 мин' },
+      { id: 'ch3-l4', title: 'Слияние данных', time: '11 мин' },
+      { id: 'ch3-l5', title: 'Квантование', time: '13 мин' },
+      { id: 'ch3-l6', title: 'Нормализация и кодирование', time: '16 мин' },
+    ],
+    glossary: ['Квантование', 'Нормализация', 'Скользящее окно', 'Кодирование признаков'],
+  },
+  {
+    id: 'ch4',
+    num: '04',
+    title: 'Визуализация данных',
+    desc: 'Визуализаторы общего назначения, OLAP-анализ, интерпретация результатов',
+    lessons: [
+      { id: 'ch4-l1', title: 'Введение в визуализацию', time: '10 мин' },
+      { id: 'ch4-l2', title: 'Визуализаторы общего назначения', time: '14 мин' },
+      { id: 'ch4-l3', title: 'OLAP-анализ: кубы и срезы', time: '18 мин' },
+      { id: 'ch4-l4', title: 'Оценка качества моделей', time: '15 мин' },
+      { id: 'ch4-l5', title: 'Интерпретация результатов', time: '13 мин' },
+    ],
+    glossary: ['Кросс-таблица', 'Куб данных', 'Срез', 'Дрилл-даун', 'ROC-кривая'],
+  },
+  {
+    id: 'ch5',
+    num: '05',
+    title: 'Очистка и предобработка данных',
+    desc: 'Оценка качества, фильтрация, аномальные значения, восстановление пропусков',
+    lessons: [
+      { id: 'ch5-l1', title: 'Оценка качества данных', time: '14 мин' },
+      { id: 'ch5-l2', title: 'Очистка и предобработка', time: '16 мин' },
+      { id: 'ch5-l3', title: 'Обработка дубликатов и противоречий', time: '12 мин' },
+      { id: 'ch5-l4', title: 'Выявление аномальных значений', time: '15 мин' },
+      { id: 'ch5-l5', title: 'Восстановление пропущенных значений', time: '16 мин' },
+      { id: 'ch5-l6', title: 'Сокращение размерности и сэмплинг', time: '18 мин' },
+    ],
+    glossary: ['Аномальное значение', 'Выброс', 'Импутация', 'Сэмплинг', 'PCA'],
+  },
+  {
+    id: 'ch6',
+    num: '06',
+    title: 'Data Mining: задача ассоциации',
+    desc: 'Ассоциативные правила, алгоритм Apriori, последовательные шаблоны',
+    lessons: [
+      { id: 'ch6-l1', title: 'Ассоциативные правила', time: '16 мин' },
+      { id: 'ch6-l2', title: 'Алгоритм Apriori', time: '22 мин' },
+      { id: 'ch6-l3', title: 'Иерархические ассоциативные правила', time: '14 мин' },
+      { id: 'ch6-l4', title: 'Последовательные шаблоны', time: '16 мин' },
+    ],
+    glossary: ['Ассоциативное правило', 'Поддержка (support)', 'Достоверность (confidence)', 'Лифт (lift)', 'Apriori'],
+  },
+  {
+    id: 'ch7',
+    num: '07',
+    title: 'Data Mining: кластеризация',
+    desc: 'k-means, сети Кохонена, карты Кохонена, проблемы кластеризации',
+    lessons: [
+      { id: 'ch7-l1', title: 'Введение в кластеризацию', time: '14 мин' },
+      { id: 'ch7-l2', title: 'Алгоритм k-means', time: '20 мин' },
+      { id: 'ch7-l3', title: 'Сети Кохонена', time: '18 мин' },
+      { id: 'ch7-l4', title: 'Карты Кохонена (SOM)', time: '16 мин' },
+      { id: 'ch7-l5', title: 'Проблемы алгоритмов кластеризации', time: '12 мин' },
+    ],
+    glossary: ['Кластер', 'k-means', 'Центроид', 'SOM', 'Сети Кохонена', 'Мера расстояния'],
+  },
+  {
+    id: 'ch8',
+    num: '08',
+    title: 'DM: Классификация — статистика',
+    desc: 'Линейная и логистическая регрессия, байесовский классификатор',
+    lessons: [
+      { id: 'ch8-l1', title: 'Введение в классификацию и регрессию', time: '16 мин' },
+      { id: 'ch8-l2', title: 'Простая линейная регрессия', time: '20 мин' },
+      { id: 'ch8-l3', title: 'Множественная линейная регрессия', time: '18 мин' },
+      { id: 'ch8-l4', title: 'Логистическая регрессия', time: '20 мин' },
+      { id: 'ch8-l5', title: 'Байесовский классификатор', time: '14 мин' },
+    ],
+    glossary: ['Регрессия', 'Коэффициент детерминации R²', 'МНК', 'Логит', 'Байес'],
+  },
+  {
+    id: 'ch9',
+    num: '09',
+    title: 'DM: Классификация — ML',
+    desc: 'Деревья решений (ID3, C4.5, CART), нейронные сети, обратное распространение ошибки',
+    lessons: [
+      { id: 'ch9-l1', title: 'Введение в деревья решений', time: '16 мин' },
+      { id: 'ch9-l2', title: 'Алгоритмы ID3 и C4.5', time: '20 мин' },
+      { id: 'ch9-l3', title: 'Алгоритм CART', time: '18 мин' },
+      { id: 'ch9-l4', title: 'Введение в нейронные сети', time: '18 мин' },
+      { id: 'ch9-l5', title: 'Принципы построения нейросетей', time: '16 мин' },
+      { id: 'ch9-l6', title: 'Алгоритм обратного распространения ошибки', time: '22 мин' },
+    ],
+    glossary: ['Дерево решений', 'Энтропия', 'Прирост информации', 'Нейрон', 'Backpropagation', 'CART', 'Джини'],
+  },
+  {
+    id: 'ch10',
+    num: '10',
+    title: 'Временные ряды и прогнозирование',
+    desc: 'Компоненты ряда, модели прогнозирования, сезонность',
+    lessons: [
+      { id: 'ch10-l1', title: 'Введение в прогнозирование', time: '12 мин' },
+      { id: 'ch10-l2', title: 'Временной ряд и его компоненты', time: '16 мин' },
+      { id: 'ch10-l3', title: 'Модели прогнозирования', time: '20 мин' },
+      { id: 'ch10-l4', title: 'Прогнозирование в торговле и логистике', time: '16 мин' },
+    ],
+    glossary: ['Временной ряд', 'Тренд', 'Сезонность', 'Скользящее среднее', 'ARIMA'],
+  },
+];
+
+// ─── LESSON CONTENT ──────────────────────────────────────────────────────────
+const GLOSSARY_DEFS = {
+  'Бизнес-аналитика': 'Совокупность методов, технологий и инструментов для превращения сырых данных в знания, необходимые для принятия управленческих решений.',
+  'KDD': 'Knowledge Discovery in Databases — процесс получения из данных знаний в виде зависимостей, правил, моделей. Включает выборку, очистку, трансформацию, Data Mining и интерпретацию.',
+  'Data Mining': 'Обнаружение в сырых данных ранее неизвестных, нетривиальных, практически полезных знаний. Является ядром процесса KDD.',
+  'CRISP-DM': 'CRoss-Industry Standard Process for Data Mining — кросс-отраслевой стандартный процесс для Data Mining. Включает 6 фаз: понимание бизнеса, понимание данных, подготовка данных, моделирование, оценка, внедрение.',
+  'Моделирование': 'Универсальный метод получения, описания и использования знаний. Применяется в любой профессиональной деятельности.',
+  'Тиражирование знаний': 'Совокупность методологических средств создания моделей, обеспечивающих конечным пользователям возможность использовать результаты без понимания методик.',
+  'DWH': 'Data Warehouse — хранилище данных, разновидность систем хранения, ориентированная на поддержку процесса анализа данных. Обеспечивает целостность, непротиворечивость и хронологию данных.',
+  'OLTP': 'On-Line Transaction Processing — системы оперативной обработки транзакций. Ориентированы на быстрый поиск и простые алгоритмы обработки данных.',
+  'OLAP': 'On-Line Analytical Processing — оперативная аналитическая обработка. Обеспечивает многомерный анализ данных, работу с кубами данных, срезами и агрегатами.',
+  'СППР': 'Система поддержки принятия решений — аналитическая система, ориентированная на обработку данных с целью получения знаний для управления.',
+  'ETL': 'Extract, Transform, Load — процесс извлечения данных из источников, их преобразования и загрузки в хранилище данных.',
+  'Витрина данных': 'Предметно-ориентированное подмножество данных хранилища, созданное для конкретного бизнес-подразделения или задачи.',
+  'Транзакция': 'Некоторый набор операций над базой данных, который рассматривается как единое завершённое действие с точки зрения пользователя.',
+  'Кластер': 'Группа объектов, схожих между собой по набору признаков и отличающихся от объектов из других групп.',
+  'k-means': 'Алгоритм кластеризации, разделяющий объекты на k групп путём минимизации суммы квадратов расстояний от объектов до центроидов их кластеров.',
+  'Centroid': 'Центр масс кластера — точка, координаты которой равны средним значениям координат всех объектов кластера.',
+  'Backpropagation': 'Алгоритм обратного распространения ошибки — метод обучения нейронных сетей путём корректировки весов в направлении, противоположном градиенту функции ошибки.',
+  'Apriori': 'Алгоритм поиска ассоциативных правил, основанный на принципе: все подмножества частого набора тоже должны быть частыми.',
+};
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let state = {
+  completedLessons: new Set(['ch1-l1', 'ch1-l2', 'ch1-l3']),
+  completedQuizzes: new Set(['ch1-l1-q1', 'ch1-l3-q1']),
+  currentLesson: null,
+  currentView: 'home',
+};
+
+// Persist state
+function saveState() {
+  localStorage.setItem('ba_completed', JSON.stringify([...state.completedLessons]));
+  localStorage.setItem('ba_quizzes', JSON.stringify([...state.completedQuizzes]));
+}
+function loadState() {
+  try {
+    const cl = localStorage.getItem('ba_completed');
+    if (cl) state.completedLessons = new Set(JSON.parse(cl));
+    const cq = localStorage.getItem('ba_quizzes');
+    if (cq) state.completedQuizzes = new Set(JSON.parse(cq));
+  } catch(e) {}
+}
+
+function isChapterUnlocked(chIdx) {
+  if (chIdx === 0) return true;
+  const prevCh = CHAPTERS[chIdx - 1];
+  const requiredDone = Math.ceil(prevCh.lessons.length * 0.7);
+  const done = prevCh.lessons.filter(l => state.completedLessons.has(l.id)).length;
+  return done >= requiredDone;
+}
+function isLessonUnlocked(chIdx, lIdx) {
+  if (!isChapterUnlocked(chIdx)) return false;
+  if (lIdx === 0) return true;
+  const prevId = CHAPTERS[chIdx].lessons[lIdx - 1].id;
+  return state.completedLessons.has(prevId);
+}
+
+// ─── RENDER NAV ──────────────────────────────────────────────────────────────
+function renderNav() {
+  const nav = document.getElementById('nav-chapters');
+  nav.innerHTML = '';
+  CHAPTERS.forEach((ch, ci) => {
+    const unlocked = isChapterUnlocked(ci);
+    const allDone = ch.lessons.every(l => state.completedLessons.has(l.id));
+    const anyActive = ch.lessons.some(l => l.id === state.currentLesson);
+
+    const group = document.createElement('div');
+    group.className = 'chapter-group';
+
+    const statusIcon = allDone ? '✓' : (!unlocked ? '🔒' : '◦');
+    const statusClass = allDone ? 'done' : (!unlocked ? 'locked' : 'current');
+    const lockedClass = !unlocked ? 'locked-ch' : (anyActive ? 'active-ch' : '');
+
+    group.innerHTML = `
+      <div class="chapter-header ${lockedClass}" onclick="toggleChapter('ch-lessons-${ci}', ${ci}, ${unlocked})">
+        <span class="ch-num">${ch.num}</span>
+        <span class="ch-title">${ch.title}</span>
+        <span class="ch-status ${statusClass}">${statusIcon}</span>
+      </div>
+      <div class="lessons-list ${anyActive ? 'open' : ''}" id="ch-lessons-${ci}">
+        ${ch.lessons.map((l, li) => {
+          const lUnlocked = isLessonUnlocked(ci, li);
+          const isActive = l.id === state.currentLesson;
+          const isDone = state.completedLessons.has(l.id);
+          return `<div class="lesson-item ${isActive ? 'active' : ''} ${isDone ? 'completed' : ''} ${!lUnlocked ? 'locked-l' : ''}"
+            onclick="openLesson('${l.id}')">
+            <div class="lesson-dot"></div>${l.title}
+          </div>`;
+        }).join('')}
+      </div>`;
+    nav.appendChild(group);
+  });
+
+  // Update stats
+  document.getElementById('stat-lessons').textContent = state.completedLessons.size;
+  document.getElementById('stat-quizzes').textContent = state.completedQuizzes.size;
+}
+
+function toggleChapter(id, ci, unlocked) {
+  if (!unlocked) { document.getElementById('lock-overlay').style.display = 'flex'; return; }
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+}
+
+// ─── HOME VIEW ───────────────────────────────────────────────────────────────
+function showHome() {
+  state.currentView = 'home';
+  state.currentLesson = null;
+  document.getElementById('home-view').style.display = 'block';
+  document.getElementById('lesson-view').style.display = 'none';
+  document.getElementById('breadcrumb').innerHTML = '← <span>Главная</span>';
+  renderGrid();
+  renderNav();
+}
+
+function renderGrid() {
+  const grid = document.getElementById('chapters-grid');
+  grid.innerHTML = '';
+  CHAPTERS.forEach((ch, ci) => {
+    const unlocked = isChapterUnlocked(ci);
+    const done = ch.lessons.filter(l => state.completedLessons.has(l.id)).length;
+    const allDone = done === ch.lessons.length;
+    const isFirst = done > 0 && !allDone;
+    const card = document.createElement('div');
+    card.className = `ch-card ${!unlocked ? 'locked' : allDone ? 'completed' : isFirst ? 'current' : ''}`;
+    card.onclick = () => {
+      if (!unlocked) { document.getElementById('lock-overlay').style.display = 'flex'; return; }
+      openLesson(ch.lessons[Math.min(done, ch.lessons.length - 1)].id);
+    };
+    card.innerHTML = `
+      <div class="ch-n">Глава ${ch.num}</div>
+      <h3>${ch.title}</h3>
+      <p>${ch.desc}</p>
+      <div class="ch-card-footer">
+        <span class="ch-badge ${allDone ? 'done' : !unlocked ? 'lock' : 'now'}">
+          ${allDone ? '✓ Завершена' : !unlocked ? '🔒 Заблокирована' : done > 0 ? `В процессе` : 'Начать'}
+        </span>
+        <span class="ch-progress-mini">${done}/${ch.lessons.length}</span>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+// ─── LESSON VIEW ─────────────────────────────────────────────────────────────
+function openLesson(lessonId) {
+  const { ch, lesson, ci, li } = findLesson(lessonId);
+  if (!ch) return;
+  if (!isLessonUnlocked(ci, li)) { document.getElementById('lock-overlay').style.display = 'flex'; return; }
+
+  state.currentLesson = lessonId;
+  state.currentView = 'lesson';
+
+  document.getElementById('home-view').style.display = 'none';
+  document.getElementById('lesson-view').style.display = 'block';
+  document.getElementById('breadcrumb').innerHTML = `Гл.${ch.num} / <span>${lesson.title}</span>`;
+
+  document.getElementById('lesson-body').innerHTML = getLessonContent(lessonId, ch, lesson, ci, li);
+  document.getElementById('lesson-aside').innerHTML = getAside(ch, ci, li);
+
+  // scroll top
+  document.getElementById('lesson-body').scrollTop = 0;
+
+  renderNav();
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+function findLesson(lessonId) {
+  for (let ci = 0; ci < CHAPTERS.length; ci++) {
+    const ch = CHAPTERS[ci];
+    for (let li = 0; li < ch.lessons.length; li++) {
+      if (ch.lessons[li].id === lessonId) return { ch, lesson: ch.lessons[li], ci, li };
+    }
+  }
+  return {};
+}
+
+function nextLesson() {
+  if (!state.currentLesson) return;
+  const { ci, li } = findLesson(state.currentLesson);
+  // mark current as done
+  state.completedLessons.add(state.currentLesson);
+  saveState();
+
+  // find next
+  const ch = CHAPTERS[ci];
+  if (li < ch.lessons.length - 1) {
+    openLesson(ch.lessons[li + 1].id);
+  } else if (ci < CHAPTERS.length - 1) {
+    const nextCh = CHAPTERS[ci + 1];
+    if (isChapterUnlocked(ci + 1)) openLesson(nextCh.lessons[0].id);
+    else { alert('🎉 Глава завершена! Следующая глава теперь разблокирована.'); showHome(); }
+  } else {
+    alert('🏆 Поздравляем! Вы прошли весь курс!');
+  }
+  renderNav();
+}
+
+function markDone(lessonId) {
+  state.completedLessons.add(lessonId);
+  saveState();
+  renderNav();
+  document.getElementById('btn-next').textContent = 'Следующий →';
+}
+
+// ─── QUIZ LOGIC ──────────────────────────────────────────────────────────────
+function answerQuiz(quizId, optIndex, correctIndex, feedbackOk, feedbackFail) {
+  const opts = document.querySelectorAll(`[data-quiz="${quizId}"]`);
+  opts.forEach((o, i) => {
+    o.disabled = true;
+    if (i === correctIndex) o.classList.add('correct');
+    else if (i === optIndex && optIndex !== correctIndex) o.classList.add('wrong');
+  });
+  const fb = document.getElementById('fb-' + quizId);
+  if (fb) {
+    fb.classList.add('show');
+    if (optIndex === correctIndex) {
+      fb.classList.add('ok');
+      fb.textContent = '✓ ' + feedbackOk;
+      state.completedQuizzes.add(quizId);
+      saveState();
+    } else {
+      fb.classList.add('fail');
+      fb.textContent = '✗ ' + feedbackFail;
+    }
+    document.getElementById('stat-quizzes').textContent = state.completedQuizzes.size;
+  }
+}
+
+// ─── LESSON CONTENT GENERATOR ────────────────────────────────────────────────
+function getLessonContent(lessonId, ch, lesson, ci, li) {
+  const content = LESSON_CONTENT[lessonId];
+  if (content) return content(ch, lesson);
+  return defaultLesson(ch, lesson, ci, li);
+}
+
+function defaultLesson(ch, lesson, ci, li) {
+  return `
+    <span class="lesson-tag">Глава ${ch.num} · Урок ${li + 1}</span>
+    <h1 class="lesson-title">${lesson.title}</h1>
+    <div class="lesson-meta">
+      <span>${ch.title}</span>
+      <span>${lesson.time}</span>
+    </div>
+    <div class="prose">
+      <p>Этот урок посвящён теме «${lesson.title}» из главы ${ch.num} книги «Бизнес-аналитика: от данных к знаниям».</p>
+      <p>Материал основан на учебнике Паклина и Орешкова. Полный контент урока включает теорию, определения, примеры и квизы.</p>
+    </div>
+    <div class="lesson-nav">
+      <button class="btn btn-ghost" onclick="showHome()">← К главам</button>
+      <button class="btn btn-primary" onclick="markDone('${lessonId}'); nextLesson()">Завершить и далее →</button>
+    </div>`;
+}
+
+// ─── FULL LESSON CONTENT ─────────────────────────────────────────────────────
+const LESSON_CONTENT = {
+
+'ch1-l1': (ch, lesson) => `
+  <span class="lesson-tag">Глава 01 · Урок 1</span>
+  <h1 class="lesson-title">Что такое бизнес-аналитика</h1>
+  <div class="lesson-meta"><span>Технологии анализа данных</span><span>12 мин</span></div>
+  <div class="prose">
+    <p>Современный бизнес генерирует огромные объёмы данных: транзакции, журналы событий, клиентские профили, рыночные данные. Сами по себе они бесполезны. Ценность появляется, когда из данных извлекаются <em>знания</em>, пригодные для принятия решений.</p>
+
+    <div class="def-box">
+      <div class="def-box-label">Определение</div>
+      <p>Бизнес-аналитика — совокупность методов, технологий и инструментов, превращающих сырые данные в знания, необходимые для поддержки управленческих решений.</p>
+    </div>
+
+    <h3>Зачем нужна аналитика?</h3>
+    <p>Рассмотрим сеть розничных магазинов. Данные о продажах накапливаются годами, но в «сыром» виде ответить на вопросы невозможно:</p>
+    <ul>
+      <li>Какие клиенты приносят наибольшую прибыль?</li>
+      <li>Какие товары чаще всего покупают вместе?</li>
+      <li>Как изменятся продажи в следующем квартале?</li>
+    </ul>
+    <p>Ответы на эти вопросы — результат аналитики. Не просто отчётов, а построения <em>моделей</em>, которые выявляют скрытые закономерности.</p>
+
+    <h3>Извлечение vs. визуализация</h3>
+    <p>Паклин и Орешков разграничивают два уровня анализа. Первый — <strong>визуализация</strong>: аналитик смотрит на данные в нужном разрезе и делает выводы самостоятельно. Второй — <strong>моделирование</strong>: алгоритм сам находит зависимости, которые человек не заметил бы.</p>
+
+    <div class="ex-box">
+      <div class="ex-box-label">Пример из книги</div>
+      <p>Те же данные о продажах аптечной сети, представленные таблицей, почти не дают информации о динамике. Стоит их визуализировать в виде столбчатой диаграммы — и сразу видно, что Аптека 1 генерирует в 2,5 раза больше выручки, чем Аптека 2.</p>
+    </div>
+  </div>
+
+  <div class="quiz-block">
+    <div class="quiz-label">⚡ Проверьте себя</div>
+    <div class="quiz-q">Какой главный недостаток метода визуализации данных по сравнению с моделированием?</div>
+    <div class="quiz-opts">
+      ${['Требует дорогого программного обеспечения',
+         'Не позволяет обнаруживать нетривиальные зависимости автоматически',
+         'Работает только с числовыми данными',
+         'Невозможно применить в реальном бизнесе'].map((o,i) => `
+        <button class="quiz-opt" data-quiz="ch1l1q1" onclick="answerQuiz('ch1l1q1',${i},1,'Верно! Визуализация опирается на экспертное восприятие аналитика. Нетривиальные многомерные зависимости человек просто не замечает.','Неверно. Главный недостаток — неспособность автоматически обнаруживать нетривиальные зависимости в многомерных данных.')">
+          <span class="opt-letter">${'АБВГ'[i]}</span>${o}
+        </button>`).join('')}
+    </div>
+    <div class="quiz-feedback" id="fb-ch1l1q1"></div>
+  </div>
+
+  <div class="prose">
+    <h3>Кто такой бизнес-аналитик?</h3>
+    <p>Аналитик — специалист на стыке трёх областей: предметной области (бизнес), математики/статистики и информационных технологий. Он не только знает алгоритмы, но и понимает, какой вопрос задаёт бизнес.</p>
+  </div>
+
+  <div class="lesson-nav">
+    <button class="btn btn-ghost" onclick="showHome()">← К главам</button>
+    <button class="btn btn-primary" onclick="markDone('ch1-l1'); nextLesson()">Завершить и далее →</button>
+  </div>`,
+
+'ch1-l3': (ch, lesson) => `
+  <span class="lesson-tag">Глава 01 · Урок 3</span>
+  <h1 class="lesson-title">Методология KDD и Data Mining</h1>
+  <div class="lesson-meta"><span>Технологии анализа данных</span><span>18 мин</span></div>
+  <div class="prose">
+    <p>Несмотря на разнообразие бизнес-задач, почти все они решаются по единой методике. Эта методика, зародившаяся в 1989 году, получила название <strong>KDD</strong> — Knowledge Discovery in Databases.</p>
+
+    <div class="def-box">
+      <div class="def-box-label">Определение KDD</div>
+      <p>Knowledge Discovery in Databases — процесс получения из данных знаний в виде зависимостей, правил, моделей. Состоит из этапов: выборка данных → очистка → трансформация → Data Mining → интерпретация результатов.</p>
+    </div>
+
+    <h3>Этапы KDD</h3>
+    <p>Паклин и Орешков описывают следующую последовательность шагов (рис. 1.12 в книге):</p>
+    <ul>
+      <li><strong>Выборка данных.</strong> Получение исходной выборки из источников. Крайне важны удобные механизмы подготовки выборки: запросы, фильтрация, сэмплинг.</li>
+      <li><strong>Очистка данных.</strong> Реальные данные редко бывают хорошего качества. Задачи: заполнение пропусков, подавление аномальных значений, исключение дубликатов и противоречий.</li>
+      <li><strong>Трансформация данных.</strong> Различные алгоритмы требуют специально подготовленных данных: скользящее окно, квантование, сортировка, группировка.</li>
+      <li><strong>Data Mining.</strong> Построение моделей — ядро процесса KDD.</li>
+      <li><strong>Интерпретация.</strong> Приведение извлечённых зависимостей к понятному виду, оценка качества модели.</li>
+    </ul>
+  </div>
+
+  <div class="quiz-block">
+    <div class="quiz-label">⚡ Проверьте себя</div>
+    <div class="quiz-q">KDD зародился в 1989 году. Как соотносятся понятия KDD и Data Mining?</div>
+    <div class="quiz-opts">
+      ${['Data Mining и KDD — это одно и то же',
+         'KDD — это один из этапов Data Mining',
+         'Data Mining — это один из этапов (ядро) процесса KDD',
+         'KDD используется только в базах данных, Data Mining — везде'].map((o,i) => `
+        <button class="quiz-opt" data-quiz="ch1l3q1" onclick="answerQuiz('ch1l3q1',${i},2,'Правильно! Data Mining — это этап построения моделей внутри более широкого процесса KDD. Нередко их отождествляют, но это неточно.','Неверно. Data Mining является ядром — одним из ключевых этапов — процесса KDD, а не синонимом.')">
+          <span class="opt-letter">${'АБВГ'[i]}</span>${o}
+        </button>`).join('')}
+    </div>
+    <div class="quiz-feedback" id="fb-ch1l3q1"></div>
+  </div>
+
+  <div class="prose">
+    <div class="def-box">
+      <div class="def-box-label">Определение Data Mining</div>
+      <p>Data Mining — обнаружение в сырых данных ранее неизвестных, нетривиальных, практически полезных и доступных интерпретации знаний, необходимых для принятия решений в различных сферах деятельности.</p>
+    </div>
+    <p>Ключевые слова: <em>ранее неизвестных</em> и <em>нетривиальных</em>. Среднее значение продаж — это не знание Data Mining. Знание — это неочевидная зависимость: «клиенты, покупающие подгузники по пятницам, чаще всего берут также пиво».</p>
+  </div>
+
+  <div class="lesson-nav">
+    <button class="btn btn-ghost" onclick="openLesson('ch1-l2')">← Назад</button>
+    <button class="btn btn-primary" onclick="markDone('ch1-l3'); nextLesson()">Завершить и далее →</button>
+  </div>`,
+
+'ch1-l4': (ch, lesson) => `
+  <span class="lesson-tag">Глава 01 · Урок 4</span>
+  <h1 class="lesson-title">Методология CRISP-DM</h1>
+  <div class="lesson-meta"><span>Технологии анализа данных</span><span>14 мин</span></div>
+  <div class="prose">
+    <p>KDD описывает технический процесс. Но на практике аналитический проект — это больше, чем технология. Нужна методология, учитывающая бизнес-контекст. Такой методологией стал <strong>CRISP-DM</strong>.</p>
+
+    <div class="def-box">
+      <div class="def-box-label">Определение CRISP-DM</div>
+      <p>CRoss-Industry Standard Process for Data Mining — кросс-отраслевой стандарт процесса Data Mining. Разработан в конце 1990-х консорциумом компаний. Описывает жизненный цикл аналитического проекта.</p>
+    </div>
+
+    <h3>Шесть фаз CRISP-DM</h3>
+    <ul>
+      <li><strong>1. Понимание бизнеса (Business Understanding).</strong> Формулировка бизнес-задачи, перевод её в аналитическую. Что именно нужно предсказать? Что будет считаться успехом?</li>
+      <li><strong>2. Понимание данных (Data Understanding).</strong> Сбор первичных данных, изучение их качества и состава, выявление интересных паттернов.</li>
+      <li><strong>3. Подготовка данных (Data Preparation).</strong> Очистка, отбор признаков, трансформация. Обычно самый трудоёмкий этап — 60–70% всего времени.</li>
+      <li><strong>4. Моделирование (Modeling).</strong> Выбор и настройка алгоритмов, построение моделей, их сравнение.</li>
+      <li><strong>5. Оценка (Evaluation).</strong> Проверка соответствия модели бизнес-задаче. Технически хорошая модель может не решать реальную проблему.</li>
+      <li><strong>6. Внедрение (Deployment).</strong> Интеграция модели в бизнес-процессы, мониторинг качества.</li>
+    </ul>
+
+    <div class="ex-box">
+      <div class="ex-box-label">Ключевая особенность</div>
+      <p>CRISP-DM — итеративный процесс. После оценки часто возвращаются к пониманию данных или даже пониманию бизнеса. Это норма, а не провал.</p>
+    </div>
+  </div>
+
+  <div class="quiz-block">
+    <div class="quiz-label">⚡ Проверьте себя</div>
+    <div class="quiz-q">На какой фаз CRISP-DM обычно уходит наибольшее количество времени (60–70%)?</div>
+    <div class="quiz-opts">
+      ${['Моделирование','Оценка','Подготовка данных','Понимание бизнеса'].map((o,i) => `
+        <button class="quiz-opt" data-quiz="ch1l4q1" onclick="answerQuiz('ch1l4q1',${i},2,'Точно! Подготовка данных — очистка, трансформация, отбор признаков — занимает большую часть реального аналитического проекта.','Неверно. Наиболее трудоёмкий этап — подготовка данных (Data Preparation).')">
+          <span class="opt-letter">${'АБВГ'[i]}</span>${o}
+        </button>`).join('')}
+    </div>
+    <div class="quiz-feedback" id="fb-ch1l4q1"></div>
+  </div>
+
+  <div class="lesson-nav">
+    <button class="btn btn-ghost" onclick="openLesson('ch1-l3')">← Назад</button>
+    <button class="btn btn-primary" onclick="markDone('ch1-l4'); nextLesson()">Завершить и далее →</button>
+  </div>`,
+
+'ch2-l2': (ch, lesson) => `
+  <span class="lesson-tag">Глава 02 · Урок 2</span>
+  <h1 class="lesson-title">OLTP-системы и транзакции</h1>
+  <div class="lesson-meta"><span>Консолидация данных</span><span>14 мин</span></div>
+  <div class="prose">
+    <p>К середине 80-х годов XX века в бизнесе появился первый класс информационных систем — системы оперативной обработки информации. Их назвали <strong>OLTP</strong>.</p>
+
+    <div class="def-box">
+      <div class="def-box-label">Определение OLTP</div>
+      <p>On-Line Transaction Processing — оперативная (в режиме реального времени) обработка транзакций. Это системы, обслуживающие повседневную операционную деятельность: бухгалтерию, архивы, банковские операции, бронирование билетов.</p>
+    </div>
+
+    <div class="def-box">
+      <div class="def-box-label">Определение Транзакции</div>
+      <p>Транзакция — набор операций над базой данных, который рассматривается как единое завершённое действие. Пример: бронирование авиабилета — запрос мест, ввод данных клиента, списание суммы, подтверждение — всё это одна транзакция.</p>
+    </div>
+
+    <h3>Характерные черты OLTP</h3>
+    <ul>
+      <li>Очень большое число пользователей одновременно</li>
+      <li>Непрерывное поступление информации</li>
+      <li>Минимальное время отклика при максимальной нагрузке</li>
+      <li>Данные детализированные, оперативные</li>
+      <li>Хранение не более года (в пределах отчётного периода)</li>
+    </ul>
+
+    <h3>Почему OLTP не подходит для аналитики?</h3>
+    <p>OLTP-система может ответить: «Сколько денег на счету клиента?» Но не может: «Какова средняя выручка по категориям клиентов за последние 3 года с учётом сезонности?» Для сложных аналитических запросов нужен другой класс систем.</p>
+  </div>
+
+  <div class="quiz-block">
+    <div class="quiz-label">⚡ Проверьте себя</div>
+    <div class="quiz-q">Типичный запрос OLTP-системы в банке — «Сколько денег на счету клиента?». Почему этот же запрос нельзя использовать в СППР?</div>
+    <div class="quiz-opts">
+      ${['СППР не имеет доступа к реляционным базам данных',
+         'Запрос слишком прост — СППР решает многомерные аналитические задачи',
+         'OLTP хранит данные более детально, чем СППР',
+         'В СППР нет информации о конкретных клиентах'].map((o,i) => `
+        <button class="quiz-opt" data-quiz="ch2l2q1" onclick="answerQuiz('ch2l2q1',${i},1,'Верно! СППР предназначена для сложных аналитических запросов с агрегацией, многомерностью и историческими данными. Простые запросы — удел OLTP.','Неверно. Запрос просто слишком примитивен для СППР — системы поддержки принятия решений решают многомерные аналитические задачи.')">
+          <span class="opt-letter">${'АБВГ'[i]}</span>${o}
+        </button>`).join('')}
+    </div>
+    <div class="quiz-feedback" id="fb-ch2l2q1"></div>
+  </div>
+
+  <div class="lesson-nav">
+    <button class="btn btn-ghost" onclick="openLesson('ch2-l1')">← Назад</button>
+    <button class="btn btn-primary" onclick="markDone('ch2-l2'); nextLesson()">Завершить и далее →</button>
+  </div>`,
+
+'ch2-l3': (ch, lesson) => `
+  <span class="lesson-tag">Глава 02 · Урок 3</span>
+  <h1 class="lesson-title">Хранилища данных (DWH)</h1>
+  <div class="lesson-meta"><span>Консолидация данных</span><span>18 мин</span></div>
+  <div class="prose">
+    <p>Для систем поддержки принятия решений нужны специализированные базы данных. Ими стали <strong>хранилища данных</strong> — Data Warehouse (DWH, или ХД в русскоязычной литературе).</p>
+
+    <div class="def-box">
+      <div class="def-box-label">Определение ХД (по Инмону)</div>
+      <p>Хранилище данных — предметно-ориентированный, интегрированный, неизменяемый и поддерживающий хронологию набор данных, предназначенный для поддержки принятия управленческих решений.</p>
+    </div>
+
+    <h3>Четыре ключевых свойства ХД</h3>
+    <ul>
+      <li><strong>Предметная ориентированность.</strong> ХД организовано вокруг бизнес-понятий (клиенты, продукты, продажи), а не технических структур OLTP-систем.</li>
+      <li><strong>Интегрированность.</strong> Данные из разных источников (ERP, CRM, Excel, веб) приводятся к единому формату и загружаются в ХД.</li>
+      <li><strong>Неизменяемость.</strong> Ранее добавленные данные не должны изменяться — только пополняться. Это обеспечивает хронологию.</li>
+      <li><strong>Поддержка хронологии.</strong> ХД хранит данные годами и десятилетиями, что позволяет анализировать долгосрочные тенденции.</li>
+    </ul>
+
+    <h3>Сравнение OLTP и ХД</h3>
+  </div>
+
+  <table class="compare-table">
+    <tr><th>Свойство</th><th class="b">OLTP-система</th><th class="g">Хранилище данных</th></tr>
+    <tr><td>Цель</td><td>Быстрый поиск, простые алгоритмы</td><td>Аналитика, поиск закономерностей</td></tr>
+    <tr><td>Время хранения</td><td>До года</td><td>Годы, десятилетия</td></tr>
+    <tr><td>Изменение данных</td><td>Добавление, изменение, удаление</td><td>Только пополнение</td></tr>
+    <tr><td>Обновление</td><td>Часто, небольшими порциями</td><td>Редко, большими объёмами</td></tr>
+    <tr><td>Запросы</td><td>Стандартные, заранее настроенные</td><td>Нерегламентированные, «на лету»</td></tr>
+    <tr><td>Время запроса</td><td>Секунды</td><td>До нескольких минут</td></tr>
+    <tr><td>Качество данных</td><td>Ошибки допустимы</td><td>Ошибки недопустимы</td></tr>
+  </table>
+
+  <div class="quiz-block">
+    <div class="quiz-label">⚡ Проверьте себя</div>
+    <div class="quiz-q">Менеджер хочет удалить из ХД устаревшую запись о продаже 2018 года, чтобы «не захламлять» систему. Почему это противоречит концепции ХД?</div>
+    <div class="quiz-opts">
+      ${['Удаление технически невозможно в ХД',
+         'ХД неизменяемо — данные только пополняются, что обеспечивает хронологию',
+         'Данные 2018 года могут быть нужны другим пользователям',
+         'Это нарушает OLAP-структуру'].map((o,i) => `
+        <button class="quiz-opt" data-quiz="ch2l3q1" onclick="answerQuiz('ch2l3q1',${i},1,'Правильно! Неизменяемость — одно из ключевых свойств ХД по Инмону. Удаление разрушает хронологию и делает невозможным анализ исторических тенденций.','Неверно. Ключевое свойство ХД — неизменяемость данных для обеспечения хронологии. Без неё невозможен анализ долгосрочных трендов.')">
+          <span class="opt-letter">${'АБВГ'[i]}</span>${o}
+        </button>`).join('')}
+    </div>
+    <div class="quiz-feedback" id="fb-ch2l3q1"></div>
+  </div>
+
+  <div class="prose">
+    <h3>Семантический слой</h3>
+    <p>Важнейший элемент ХД — <em>семантический слой</em>: механизм, позволяющий аналитику работать с данными через бизнес-термины предметной области. Аналитик пишет «продажи по регионам», не зная, в каких таблицах это хранится физически.</p>
+  </div>
+
+  <div class="lesson-nav">
+    <button class="btn btn-ghost" onclick="openLesson('ch2-l2')">← Назад</button>
+    <button class="btn btn-primary" onclick="markDone('ch2-l3'); nextLesson()">Завершить и далее →</button>
+  </div>`,
+
+'ch2-l7': (ch, lesson) => `
+  <span class="lesson-tag">Глава 02 · Урок 7</span>
+  <h1 class="lesson-title">Введение в ETL</h1>
+  <div class="lesson-meta"><span>Консолидация данных</span><span>16 мин</span></div>
+  <div class="prose">
+    <p>Данные для ХД не появляются сами по себе. Их нужно извлечь из разнородных источников, привести к единому виду и загрузить. Этот процесс называется <strong>ETL</strong>.</p>
+
+    <div class="def-box">
+      <div class="def-box-label">Определение ETL</div>
+      <p>ETL (Extract, Transform, Load) — процесс извлечения данных из источников, их преобразования к виду, соответствующему структуре ХД, и загрузки в хранилище.</p>
+    </div>
+
+    <h3>Три этапа ETL</h3>
+    <ul>
+      <li><strong>Extract (Извлечение).</strong> Получение данных из разнородных источников: реляционные СУБД (SQL Server, Oracle), файловые серверы, файлы офисных приложений (Excel), локальные базы данных (FoxPro, Access).</li>
+      <li><strong>Transform (Преобразование).</strong> Очистка от ошибок, нормализация форматов, перекодирование значений, агрегирование, вычисление производных показателей.</li>
+      <li><strong>Load (Загрузка).</strong> Помещение преобразованных данных в целевое ХД или витрины данных.</li>
+    </ul>
+
+    <div class="ex-box">
+      <div class="ex-box-label">Пример из книги</div>
+      <p>На типичном предприятии данные хранятся на нескольких уровнях: реляционные СУБД (SQL Server, Oracle) → файловые серверы (R-Base, FoxPro) → локальные ПК (Word, Excel). ETL извлекает данные со всех уровней и консолидирует их в едином ХД.</p>
+    </div>
+  </div>
+
+  <div class="quiz-block">
+    <div class="quiz-label">⚡ Проверьте себя</div>
+    <div class="quiz-q">В компании даты продаж хранятся в разных форматах: «01.03.2024» в одной системе и «2024-03-01» в другой. На каком этапе ETL это исправляется?</div>
+    <div class="quiz-opts">
+      ${['Extract — при извлечении из источника',
+         'Transform — при преобразовании данных',
+         'Load — при загрузке в хранилище',
+         'Это исправляется уже в OLAP-кубе'].map((o,i) => `
+        <button class="quiz-opt" data-quiz="ch2l7q1" onclick="answerQuiz('ch2l7q1',${i},1,'Верно! Transform — это этап нормализации форматов, перекодирования и очистки. Именно здесь разнородные форматы дат приводятся к единому стандарту.','Неверно. Приведение к единому формату — задача этапа Transform (Преобразование) в процессе ETL.')">
+          <span class="opt-letter">${'АБВГ'[i]}</span>${o}
+        </button>`).join('')}
+    </div>
+    <div class="quiz-feedback" id="fb-ch2l7q1"></div>
+  </div>
+
+  <div class="lesson-nav">
+    <button class="btn btn-ghost" onclick="openLesson('ch2-l6')">← Назад</button>
+    <button class="btn btn-primary" onclick="markDone('ch2-l7'); nextLesson()">Завершить и далее →</button>
+  </div>`,
+};
+
+// ─── ASIDE ───────────────────────────────────────────────────────────────────
+function getAside(ch, ci, li) {
+  const lesson = ch.lessons[li];
+  const done = ch.lessons.filter(l => state.completedLessons.has(l.id)).length;
+  const pct = Math.round(done / ch.lessons.length * 100);
+
+  const glossTerms = ch.glossary.map(term => {
+    const def = GLOSSARY_DEFS[term] || 'Ключевой термин данной главы. Определение в словаре учебника.';
+    return `<div class="gloss-item">
+      <div class="gloss-term">${term}</div>
+      <div class="gloss-def">${def}</div>
+    </div>`;
+  }).join('');
+
+  return `
+    <div class="aside-section">
+      <div class="aside-title">Прогресс главы</div>
+      <div class="progress-text"><span>Глава ${ch.num}</span><span>${done}/${ch.lessons.length} уроков</span></div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+      <div style="font-size:11px;color:var(--text3);margin-top:6px;font-family:'JetBrains Mono',monospace;">
+        ${ch.lessons.map((l,idx) => {
+          const done = state.completedLessons.has(l.id);
+          const active = l.id === state.currentLesson;
+          return `<div style="display:flex;align-items:center;gap:6px;margin:4px 0;cursor:pointer;${active?'color:var(--green)':done?'color:var(--text3)':'color:var(--border2)'}" onclick="openLesson('${l.id}')">
+            <span style="font-size:9px">${active ? '▶' : done ? '✓' : '○'}</span>${l.title}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="aside-section">
+      <div class="aside-title">Глоссарий урока</div>
+      ${glossTerms}
+    </div>
+
+    <div class="aside-section">
+      <div class="aside-title">Источник</div>
+      <div style="font-size:11px;color:var(--text3);line-height:1.6;">
+        Паклин Н.Б., Орешков В.И.<br>
+        <em>«Бизнес-аналитика: от данных к знаниям»</em><br>
+        2-е изд., Питер, 2013. 706 с.<br><br>
+        Глава ${ch.num}: ${ch.title}
+      </div>
+    </div>`;
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+loadState();
+renderNav();
+renderGrid();
+showHome();
+</script>
+</body>
+</html>
